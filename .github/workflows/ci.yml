@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Types
+        run: mypy
+      - name: Tests with coverage
+        run: pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-fail-under=90
+      - name: Read coverage percentage
+        id: cov
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import xml.etree.ElementTree as ET
+          rate = float(ET.parse("coverage.xml").getroot().get("line-rate"))
+          print(f"percent={round(rate * 100)}")
+          EOF
+      # Writes the badge JSON to a gist. One-time setup: create a gist, add a
+      # GIST_TOKEN secret (gist scope) and a GIST_ID variable. Skipped otherwise.
+      - name: Update coverage badge
+        if: github.ref == 'refs/heads/main' && vars.GIST_ID != ''
+        uses: schneegans/dynamic-badges-action@v1.7.0
+        with:
+          auth: ${{ secrets.GIST_TOKEN }}
+          gistID: ${{ vars.GIST_ID }}
+          filename: task-scheduler-api-coverage.json
+          label: coverage
+          message: ${{ steps.cov.outputs.percent }}%
+          valColorRange: ${{ steps.cov.outputs.percent }}
+          maxColorRange: 100
+          minColorRange: 50
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t task-scheduler-api .
