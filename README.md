@@ -1,7 +1,6 @@
 # Task Scheduler API
 
-[![CI](https://github.com/YOUR_GITHUB_USER/task-scheduler-api/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USER/task-scheduler-api/actions/workflows/ci.yml)
-![coverage](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/YOUR_GITHUB_USER/YOUR_GIST_ID/raw/task-scheduler-api-coverage.json)
+[![CI](https://github.com/amrfouda/task-scheduler-api/actions/workflows/ci.yml/badge.svg)](https://github.com/amrfouda/task-scheduler-api/actions/workflows/ci.yml)
 
 A small REST API for tasks that depend on each other. You create tasks, say which ones must finish first, and ask for a schedule. The API keeps the dependency graph acyclic, and it can lay the tasks out one after another or in parallel along the critical path.
 
